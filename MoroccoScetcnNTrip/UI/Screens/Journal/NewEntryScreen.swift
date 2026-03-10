@@ -10,7 +10,8 @@ struct NewEntryScreen: View {
 
     private let editingEntry: JournalEntry?
 
-    @State private var selectedCity: MoroccoCity?
+    @State private var selectedCountry: AppCountry
+    @State private var selectedCity: AppCity?
     @State private var date: Date
     @State private var temperatureText: String
     @State private var selectedMood: Mood
@@ -41,6 +42,7 @@ struct NewEntryScreen: View {
 
     init(entry: JournalEntry? = nil) {
         self.editingEntry = entry
+        _selectedCountry = State(initialValue: entry?.country ?? .morocco)
         _selectedCity = State(initialValue: entry?.city)
         _date = State(initialValue: entry?.date ?? .now)
         _temperatureText = State(initialValue: entry?.temperatureC.map(String.init) ?? "")
@@ -61,7 +63,7 @@ struct NewEntryScreen: View {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 12) {
                     sectionTitle("Country")
-                    capsuleText("Morocco", textColor: Color(hex: "A4A4A8"))
+                    countryBlock
 
                     sectionTitle("City")
                     cityBlock
@@ -224,9 +226,38 @@ struct NewEntryScreen: View {
         .background(Capsule().fill(Color(hex: "DCDDDF")))
     }
 
+    private var countryBlock: some View {
+        Menu {
+            ForEach(AppCountry.allCases) { country in
+                Button(country.title) {
+                    selectedCountry = country
+                    let available = AppCity.cities(for: country)
+                    if let selectedCity, selectedCity.country == country {
+                        return
+                    }
+                    selectedCity = available.first
+                }
+            }
+        } label: {
+            HStack {
+                Text(selectedCountry.title)
+                    .appFont(.regular, size: 17)
+                    .foregroundStyle(Color.appBlack)
+                Spacer()
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Color.appBlack)
+            }
+            .padding(.horizontal, 18)
+            .frame(height: 52)
+            .background(Capsule().fill(Color(hex: "DCDDDF")))
+        }
+        .buttonStyle(.plain)
+    }
+
     private var cityBlock: some View {
         Menu {
-            ForEach(MoroccoCity.allCases) { city in
+            ForEach(AppCity.cities(for: selectedCountry)) { city in
                 Button(city.title) {
                     selectedCity = city
                 }
@@ -549,7 +580,7 @@ struct NewEntryScreen: View {
     }
 
     private func saveEntry() {
-        let finalCity = selectedCity ?? .marrakesh
+        let finalCity = selectedCity ?? AppCity.defaultCity(for: selectedCountry)
         let note = journalText.trimmingCharacters(in: .whitespacesAndNewlines)
         let notes = note.isEmpty ? [JournalEntryNote]() : [JournalEntryNote(text: note)]
         let highlight = highlightText.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -564,6 +595,7 @@ struct NewEntryScreen: View {
 
         if let existing = editingEntry {
             var edited = existing
+            edited.country = selectedCountry
             edited.city = finalCity
             edited.date = date
             edited.temperatureC = temp
@@ -575,6 +607,7 @@ struct NewEntryScreen: View {
             dataStore.upsert(edited)
         } else {
             dataStore.createEntry(
+                country: selectedCountry,
                 city: finalCity,
                 date: date,
                 temperatureC: temp,
@@ -752,7 +785,7 @@ struct NewEntryScreen: View {
     }
 
     private var audioDisplayTitle: String {
-        let cityTitle = (selectedCity ?? .marrakesh).title
+        let cityTitle = (selectedCity ?? AppCity.defaultCity(for: selectedCountry)).title
         return "\(cityTitle) - \(entryDateText(date))"
     }
 
