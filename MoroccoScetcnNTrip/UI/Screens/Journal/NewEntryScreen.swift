@@ -84,31 +84,34 @@ struct NewEntryScreen: View {
 
                     sectionTitle("Audio")
                     audioSection
+                    
+                    saveButton
+                        
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
                 .padding(.bottom, 18)
             }
 
-            saveButton
-                .padding(.horizontal, 16)
-                .padding(.bottom, 8)
+            
         }
-        .background(
-            Color.appBackground
-                .ignoresSafeArea()
-                .onTapGesture {
-                    closeKeyboard()
-                }
-        )
+        .background(Color.appBackground.ignoresSafeArea())
+        .ignoresSafeArea(.keyboard, edges: .bottom)
         .dynamicTypeSize(.medium)
         .scrollDismissesKeyboard(.interactively)
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("Done") {
-                    closeKeyboard()
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if focusedField != nil {
+                HStack {
+                    Spacer()
+                    Button("Done") {
+                        closeKeyboard()
+                    }
+                    .appFont(.semibold, size: 16)
+                    .foregroundStyle(Color.appBlue)
                 }
+                .padding(.horizontal, 16)
+                .frame(height: 44)
+                .background(Color(hex: "F2F2F4"))
             }
         }
         .confirmationDialog("Select Photo Source", isPresented: $isPhotoSourceDialogPresented, titleVisibility: .visible) {
