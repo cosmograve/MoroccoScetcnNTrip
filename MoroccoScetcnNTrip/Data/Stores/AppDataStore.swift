@@ -29,8 +29,7 @@ final class AppDataStore: ObservableObject {
     }
 
     func createEntry(
-        country: AppCountry,
-        city: AppCity,
+        city: MoroccoCity,
         date: Date,
         temperatureC: Int?,
         mood: Mood,
@@ -40,7 +39,6 @@ final class AppDataStore: ObservableObject {
         reflection: EntryReflection? = nil
     ) {
         let entry = JournalEntry(
-            country: country,
             city: city,
             date: date,
             temperatureC: temperatureC,
